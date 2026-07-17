@@ -22,8 +22,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Ton application
-    'Prédictions',
+    # Ton application corrigée ici :
+    'predictions',
 ]
 
 MIDDLEWARE = [
