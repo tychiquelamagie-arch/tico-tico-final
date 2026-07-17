@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique & Bilan - PRONO-PRO</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide"><a href="{% url 'home' %}">🚀 PRONO-PRO</a></h1>
+            <a href="{% url 'home' %}" class="bg-blue-800 hover:bg-blue-900 px-4 py-1.5 rounded-lg text-sm font-semibold transition">← Retour à l'accueil</a>
+        </div>
+    </header>
+
+    <!-- Section Bilan Graphique / Statistique -->
+    <main class="container mx-auto my-8 px-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <p class="text-sm text-gray-500 uppercase font-bold tracking-wide">Pronostics Archivés</p>
+                <p class="text-4xl font-black text-gray-800 mt-1">{{ total }}</p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-xl border border-green-100">
+                <p class="text-sm text-green-600 uppercase font-bold tracking-wide">Pronostics Gagnés</p>
+                <p class="text-4xl font-black text-green-700 mt-1">{{ gagnes }}</p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                <p class="text-sm text-blue-600 uppercase font-bold tracking-wide">Taux de Réussite</p>
+                <p class="text-4xl font-black text-blue-700 mt-1">{{ success_rate }}%</p>
+            </div>
+        </div>
+
+        <h2 class="text-xl font-bold mb-6 border-b border-gray-300 pb-2">📜 Archives des Résultats</h2>
+
+        <!-- Grille des anciens pronos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for prediction in predictions %}
+                <div class="bg-white rounded-lg shadow-xs border border-gray-200 flex flex-col justify-between overflow-hidden">
+                    <div class="p-4 flex justify-between items-center bg-gray-50 border-b border-gray-100">
+                        <span class="text-xs font-bold text-gray-500">{{ prediction.match.league.name }}</span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded {% if prediction.status == 'WON' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ prediction.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="p-5 text-center">
+                        <h3 class="text-base font-semibold text-gray-700">{{ prediction.match.home_team }} vs {{ prediction.match.away_team }}</h3>
+                        <p class="text-xs text-gray-400 mt-1">Score Final : {{ prediction.match.home_score }} - {{ prediction.match.away_score }}</p>
+                    </div>
+
+                    <div class="p-4 mx-4 mb-4 bg-gray-50 border border-gray-100 rounded-lg flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase font-bold">Pari validé</p>
+                            <p class="font-bold text-gray-700 text-sm">{{ prediction.bet_type }}</p>
+                        </div>
+                        <span class="bg-gray-200 text-gray-700 text-xs font-bold px-2.5 py-1 rounded">@{{ prediction.odds }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-gray-500 text-center col-span-3 py-12">Aucun historique disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>

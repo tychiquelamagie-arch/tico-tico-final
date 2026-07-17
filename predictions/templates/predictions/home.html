@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRONO-PRO - Accueil</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans">
+
+    <!-- Messages de notifications -->
+    {% if messages %}
+        <div class="container mx-auto mt-4 px-4">
+            {% for message in messages %}
+                <div class="p-4 mb-2 rounded-xl shadow-md text-sm font-semibold text-white transition-all
+                    {% if message.tags == 'success' %}bg-emerald-500{% elif message.tags == 'info' %}bg-blue-500{% else %}bg-amber-500{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-6">
+                <h1 class="text-2xl font-bold tracking-wide">🚀 PRONO-PRO</h1>
+                <nav class="hidden md:flex gap-4 text-sm font-medium">
+                    <a href="{% url 'home' %}" class="hover:text-blue-200 transition">Pronostics en cours</a>
+                    <a href="{% url 'history' %}" class="hover:text-blue-200 transition">Historique & Bilan</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-4">
+                {% if user.is_authenticated %}
+                    <span class="text-sm">
+                        Bonjour, <strong>{{ user.username }}</strong>
+                        {% if user.profile.is_vip %}
+                            <span class="bg-amber-400 text-amber-950 font-bold px-2 py-0.5 rounded-sm text-xs shadow-xs ml-1">VIP MEMBER</span>
+                        {% endif %}
+                    </span>
+                    <a href="{% url 'logout' %}" class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-sm transition">Déconnexion</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 rounded-lg text-sm font-semibold transition">Connexion</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu Mobile Simple -->
+    <div class="bg-blue-700 text-white text-xs py-2 px-4 md:hidden flex justify-around font-medium shadow-inner">
+        <a href="{% url 'home' %}" class="underline">Pronos récents</a>
+        <a href="{% url 'history' %}">Historique & Bilan</a>
+    </div>
+
+    <!-- Bannière d'appel à l'action VIP -->
+    {% if not user.profile.is_vip %}
+    <div class="container mx-auto mt-6 px-4">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-600 rounded-2xl p-6 shadow-lg text-white flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h3 class="text-xl font-black">Passez au niveau supérieur avec l'accès VIP ! 💎</h3>
+                <p class="text-sm text-amber-100 mt-1">Débloquez 100% de nos pronostics à grosse cote et nos analyses d'experts du football européen.</p>
+            </div>
+            <a href="{% url 'upgrade_vip' %}" class="bg-white text-orange-600 font-extrabold px-6 py-3 rounded-xl shadow-md hover:scale-105 hover:shadow-lg transition duration-200 whitespace-nowrap">
+                Devenir VIP Instantanément
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Contenu Principal -->
+    <main class="container mx-auto my-8 px-4">
+        <h2 class="text-xl font-bold mb-6 border-b border-gray-300 pb-2">📋 Les Matchs & Pronostics Disponibles</h2>
+
+        <!-- Barre de Filtres par Championnat -->
+        <div class="flex flex-wrap gap-2 mb-8 items-center bg-white p-3 rounded-xl border border-gray-200 shadow-xs">
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider px-2">Filtrer par compétition :</span>
+
+            <a href="{% url 'home' %}" class="text-xs font-semibold px-4 py-2 rounded-lg border transition
+                {% if not selected_league_id %}bg-blue-600 text-white border-blue-600 shadow-xs{% else %}bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100{% endif %}">
+                🌍 Tout voir
+            </a>
+
+            {% for league in leagues %}
+                <a href="{% url 'home' %}?league_id={{ league.id }}" class="text-xs font-semibold px-4 py-2 rounded-lg border transition
+                    {% if selected_league_id == league.id %}bg-blue-600 text-white border-blue-600 shadow-xs{% else %}bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100{% endif %}">
+                    ⚽ {{ league.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Grille des pronostics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for prediction in predictions %}
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="p-4 flex justify-between items-center border-b border-gray-100">
+                            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md
+                                {% if prediction.access_type == 'FREE' %}bg-green-100 text-green-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                                {{ prediction.get_access_type_display }}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-400">{{ prediction.match.league.name }}</span>
+                        </div>
+
+                        <!-- Zone Affichage Match avec les LOGOS LOCALISÉS (Dossier logo) -->
+                        <div class="p-5 flex items-center justify-between bg-gray-50/50">
+                            <!-- Équipe Domicile -->
+                            <div class="flex flex-col items-center w-5/12 text-center">
+                                {% if prediction.match.home_logo_url %}
+                                    {% if "http" in prediction.match.home_logo_url %}
+                                        <img src="{{ prediction.match.home_logo_url }}" alt="Logo {{ prediction.match.home_team }}" class="w-12 h-12 object-contain mb-2">
+                                    {% else %}
+                                        <!-- Modifié ici pour cibler le dossier logo/ de ton app -->
+                                        <img src="{% get_static_prefix %}logo/{{ prediction.match.home_logo_url }}" alt="Logo {{ prediction.match.home_team }}" class="w-12 h-12 object-contain mb-2">
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-2xl mb-2">⚽</span>
+                                {% endif %}
+                                <span class="text-sm font-bold text-gray-800 leading-tight">{{ prediction.match.home_team }}</span>
+                            </div>
+
+                            <!-- VS -->
+                            <div class="w-2/12 text-center flex flex-col justify-center items-center">
+                                <span class="text-xs font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-md">VS</span>
+                            </div>
+
+                            <!-- Équipe Extérieur -->
+                            <div class="flex flex-col items-center w-5/12 text-center">
+                                {% if prediction.match.away_logo_url %}
+                                    {% if "http" in prediction.match.away_logo_url %}
+                                        <img src="{{ prediction.match.away_logo_url }}" alt="Logo {{ prediction.match.away_team }}" class="w-12 h-12 object-contain mb-2">
+                                    {% else %}
+                                        <!-- Modifié ici pour cibler le dossier logo/ de ton app -->
+                                        <img src="{% get_static_prefix %}logo/{{ prediction.match.away_logo_url }}" alt="Logo {{ prediction.match.away_team }}" class="w-12 h-12 object-contain mb-2">
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-2xl mb-2">⚽</span>
+                                {% endif %}
+                                <span class="text-sm font-bold text-gray-800 leading-tight">{{ prediction.match.away_team }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Date du match -->
+                        <div class="text-center pb-4 pt-1 border-b border-gray-100">
+                            <p class="text-[10px] text-gray-400 font-medium">{{ prediction.match.match_date|date:"d/m/Y H:i" }}</p>
+                        </div>
+
+                        <!-- Protection logique VIP -->
+                        <div class="mt-4">
+                            {% if prediction.access_type == 'FREE' or user.is_authenticated and user.profile.is_vip %}
+                                <div class="bg-gray-50 p-4 mx-4 mb-4 rounded-lg flex justify-between items-center border border-gray-100">
+                                    <div>
+                                        <p class="text-[10px] text-gray-400 uppercase font-bold tracking-wide">Pari conseillé</p>
+                                        <p class="font-bold text-blue-600">{{ prediction.bet_type }}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-[10px] text-gray-400 uppercase font-bold tracking-wide">Cote</p>
+                                        <span class="bg-blue-600 text-white font-black px-3 py-1 rounded text-sm">@{{ prediction.odds }}</span>
+                                    </div>
+                                </div>
+
+                                {% if prediction.analysis %}
+                                <div class="px-4 pb-4">
+                                    <p class="text-xs uppercase font-bold text-gray-400">Analyse Pro :</p>
+                                    <p class="text-sm text-gray-600 italic mt-1 bg-gray-50 p-3 rounded-lg border border-gray-100">{{ prediction.analysis }}</p>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="relative bg-gray-50 p-6 mx-4 mb-4 rounded-xl border border-dashed border-gray-300 text-center overflow-hidden">
+                                    <div class="filter blur-md select-none">
+                                        <p class="font-bold text-gray-400">Pari : Victoire Équipe Cachée</p>
+                                        <span class="inline-block bg-gray-300 text-white px-3 py-1 rounded text-sm mt-1">@1.85</span>
+                                    </div>
+                                    <div class="absolute inset-0 bg-gray-900/5 flex flex-col items-center justify-center p-2">
+                                        <p class="text-xs font-black text-amber-800 bg-amber-100 px-2 py-1 rounded shadow-xs mb-2">🔒 Contenu VIP Privé</p>
+                                        <a href="{% url 'upgrade_vip' %}" class="text-xs bg-amber-500 hover:bg-amber-600 text-white font-bold py-1.5 px-4 rounded-lg shadow transition">
+                                            Débloquer le prono
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-4 border-t border-gray-50 bg-gray-55/30 flex justify-between items-center text-sm">
+                        <span class="text-gray-500 font-medium">Statut :</span>
+                        <span class="font-bold text-blue-500">
+                            {{ prediction.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-gray-500 col-span-3 text-center py-12 bg-white rounded-xl border border-gray-200">Aucun match disponible à l'affiche avec ce filtre pour le moment.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>
