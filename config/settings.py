@@ -4,7 +4,7 @@ from pathlib import Path
 # Base directory of the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Security settings (Met tes propres clés/configurations si nécessaire)
+# Security settings
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-prod-key-change-me')
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = ['*']
@@ -17,12 +17,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django_widget_tweaks',
+    'predictions',  # Ton application qui est sur la capture d'écran !
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Gestion des fichiers statiques sur Render
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -31,7 +31,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# C'EST CETTE LIGNE QUI BLOQUAIT (Tout en minuscules !)
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
@@ -50,10 +49,9 @@ TEMPLATES = [
     },
 ]
 
-# C'EST AUSSI CETTE LIGNE (Tout en minuscules !)
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Database (SQLite par défaut pour le moment)
+# Database
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -75,7 +73,7 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# Static files (Important pour Render et Whitenoise)
+# Static files
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = []
