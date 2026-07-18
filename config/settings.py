@@ -1,20 +1,15 @@
 import os
 from pathlib import Path
 
-# Chemin de base du projet
+# Base directory of the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SÉCURITÉ : Garde la clé secrète active pour le développement/déploiement initial
-SECRET_KEY = 'django-insecure-votre-cle-secrete-ici'
-
-# SÉCURITÉ : True en développement, à passer à False plus tard
-DEBUG = True
-
-# Autorise Render à afficher ton site
+# Security settings (Met tes propres clés/configurations si nécessaire)
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-prod-key-change-me')
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = ['*']
 
-
-# Applications installées
+# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -22,12 +17,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Ton application corrigée ici :
-    'predictions',
+    'django_widget_tweaks',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Gestion des fichiers statiques sur Render
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -36,7 +31,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'Config.urls'
+# C'EST CETTE LIGNE QUI BLOQUAIT (Tout en minuscules !)
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
@@ -54,10 +50,10 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'Config.wsgi.application'
+# C'EST AUSSI CETTE LIGNE (Tout en minuscules !)
+WSGI_APPLICATION = 'config.wsgi.application'
 
-
-# Base de données SQLite par défaut
+# Database (SQLite par défaut pour le moment)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -65,46 +61,23 @@ DATABASES = {
     }
 }
 
-
-# Validation des mots de passe
+# Password validation
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-
-# Internationalisation (Langue et Heure)
+# Internationalization
 LANGUAGE_CODE = 'fr-fr'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-
-# --- CONFIGURATION DES FICHIERS STATIQUES (CSS, Images) ---
-# L'adresse URL pour accéder aux fichiers statiques
-STATIC_URL = '/static/'
-
-# Dossiers où Django cherche les fichiers statiques pendant le développement
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
-
-# LA LIGNE MAGIQUE POUR RENDER : Le dossier où Render va rassembler tous les fichiers de style
+# Static files (Important pour Render et Whitenoise)
+STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = []
 
-
-# Type de clé primaire par défaut
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
