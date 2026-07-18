@@ -3,12 +3,9 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.views.decorators.http import require_http_methods
 from .models import League, Match, Prediction
 
-
 def home(request):
-    """Affiche la page d'accueil avec les matchs et filtres par championnat"""
     leagues = League.objects.all()
     selected_league_id = request.GET.get('league_id')
 
@@ -22,17 +19,23 @@ def home(request):
         'predictions': predictions,
         'selected_league_id': int(selected_league_id) if selected_league_id else None,
     }
-    return render(request, 'index.html', context)
-
+    return render(request, 'predictions/home.html', context)
 
 def history_view(request):
-    """Affiche l'historique des matchs terminés"""
     predictions = Prediction.objects.filter(status__in=['WON', 'LOST', 'REFUNDED'])
-    return render(request, 'index.html', {'predictions': predictions, 'is_history': True})
+    total = predictions.count()
+    gagnes = predictions.filter(status='WON').count()
+    success_rate = round((gagnes / total) * 100, 1) if total > 0 else 0
 
+    context = {
+        'predictions': predictions,
+        'total': total,
+        'gagnes': gagnes,
+        'success_rate': success_rate,
+    }
+    return render(request, 'predictions/history.html', context)
 
 def login_view(request):
-    """Gère la connexion des utilisateurs"""
     if request.user.is_authenticated:
         return redirect('home')
 
@@ -49,18 +52,14 @@ def login_view(request):
         messages.error(request, "Identifiants invalides.")
     else:
         form = AuthenticationForm()
-    return render(request, 'registration/login.html', {'form': form})
-
+    return render(request, 'predictions/login.html', {'form': form})
 
 def logout_view(request):
-    """Gère la déconnexion proprement à coup sûr"""
     logout(request)
     messages.info(request, "Vous vous êtes déconnecté avec succès.")
     return redirect('home')
 
-
 def register_view(request):
-    """Gère l'inscription de nouveaux membres"""
     if request.user.is_authenticated:
         return redirect('home')
 
@@ -73,12 +72,10 @@ def register_view(request):
             return redirect('home')
     else:
         form = UserCreationForm()
-    return render(request, 'registration/register.html', {'form': form})
-
+    return render(request, 'predictions/register.html', {'form': form})
 
 @login_required(login_url='login')
 def upgrade_vip_view(request):
-    """Active le statut VIP de l'utilisateur"""
     profile = request.user.profile
     profile.is_vip = True
     profile.save()

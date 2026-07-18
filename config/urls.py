@@ -3,7 +3,7 @@ from django.urls import path
 from predictions import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls if not hasattr(admin.site, 'split') else admin.site.split),
+    path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('historique/', views.history_view, name='history'),
     path('devenir-vip/', views.upgrade_vip_view, name='upgrade_vip'),

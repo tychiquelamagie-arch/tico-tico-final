@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import League, Match, Prediction
+from .models import League, Match, Prediction, Profile
 
 @admin.register(League)
 class LeagueAdmin(admin.ModelAdmin):
@@ -17,8 +17,6 @@ class PredictionAdmin(admin.ModelAdmin):
     list_display = ('match', 'bet_type', 'odds', 'access_type', 'status')
     list_filter = ('access_type', 'status', 'created_at')
     search_fields = ('match__home_team', 'match__away_team', 'bet_type')
-
-from .models import Profile
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):

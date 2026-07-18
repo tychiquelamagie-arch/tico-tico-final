@@ -1,5 +1,7 @@
 from django.db import models
-
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 class League(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -7,7 +9,6 @@ class League(models.Model):
 
     def __str__(self):
         return self.name
-
 
 class Match(models.Model):
     STATUS_CHOICES = [
@@ -19,14 +20,10 @@ class Match(models.Model):
     league = models.ForeignKey(League, on_delete=models.CASCADE, related_name='matches')
     home_team = models.CharField(max_length=100)
     away_team = models.CharField(max_length=100)
-
-    # Nouveaux champs pour les liens des logos (optionnels pour ne pas bloquer)
     home_logo_url = models.URLField(max_length=500, blank=True, null=True, verbose_name="Lien Logo Équipe Domicile")
     away_logo_url = models.URLField(max_length=500, blank=True, null=True, verbose_name="Lien Logo Équipe Extérieur")
-
     match_date = models.DateTimeField()
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='UPCOMING')
-
     home_score = models.IntegerField(blank=True, null=True)
     away_score = models.IntegerField(blank=True, null=True)
 
@@ -56,13 +53,11 @@ class Match(models.Model):
                         prono.status = 'LOST'
                 prono.save()
 
-
 class Prediction(models.Model):
     ACCESS_CHOICES = [
         ('FREE', 'Gratuit'),
         ('PREMIUM', 'Premium / VIP'),
     ]
-
     RESULT_CHOICES = [
         ('PENDING', 'En attente'),
         ('WON', 'Gagné'),
@@ -71,8 +66,8 @@ class Prediction(models.Model):
     ]
 
     match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name='predictions')
-    bet_type = models.CharField(max_length=100, help_text="Ex: Victoire Real Madrid, Les deux équipes marquent")
-    odds = models.DecimalField(max_digits=5, decimal_places=2, help_text="La cote du pari")
+    bet_type = models.CharField(max_length=100, help_text="Ex: Victoire Real Madrid")
+    odds = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True, help_text="La cote (optionnelle)")
     access_type = models.CharField(max_length=10, choices=ACCESS_CHOICES, default='FREE')
     status = models.CharField(max_length=10, choices=RESULT_CHOICES, default='PENDING')
     analysis = models.TextField(blank=True, help_text="Ton analyse ou justification du prono")
@@ -80,10 +75,6 @@ class Prediction(models.Model):
 
     def __str__(self):
         return f"[{self.access_type}] {self.match} - {self.bet_type}"
-
-from django.contrib.auth.models import User
-from django.db.models.signals import post_save
-from django.dispatch import receiver
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
@@ -93,7 +84,6 @@ class Profile(models.Model):
     def __str__(self):
         return f"Profil de {self.user.username}"
 
-# Ces signaux permettent de créer automatiquement un Profil chaque fois qu'un User est créé
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
     if created:
